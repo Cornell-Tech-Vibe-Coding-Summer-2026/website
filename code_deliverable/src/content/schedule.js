@@ -32,7 +32,7 @@ export const COURSE_WEEKS = [
     {
         n: 2, theme: 'Ethics: Doing the Right Thing', days: [
             { day: 'Mon', date: 'Jul 20', type: 'ind', short: 'AI as moral assistant', topic: 'Values in Vibe Coding — AI as Moral Assistant', desc: 'Build any small tool that helps someone make a more ethical decision — e.g. a vibe-coding footprint calculator.', brief: brief('week2', '7_20'), set: 'week2-7_20' },
-            { day: 'Tue', date: 'Jul 21', type: 'ind', short: 'Red-teaming dark patterns', topic: 'AI Safety: Red-Teaming', desc: 'Build dark patterns on purpose, then redesign them as bright patterns.', guest: 'Heonjun Park · CityDogs', brief: brief('week2', '7_21'), set: 'week2-7_21' },
+            { day: 'Tue', date: 'Jul 21', type: 'ind', short: 'Red-teaming dark patterns', topic: 'AI Safety: Red-Teaming', desc: 'Test how easily AI complies with something unethical: build manipulative dark-pattern interfaces on purpose.', guest: 'Heonjun Park · CityDogs', brief: brief('week2', '7_21'), set: 'week2-7_21' },
             { day: 'Wed', date: 'Jul 22', type: 'ind', short: 'AI against AI', topic: 'AI Against AI', desc: 'Turn AI against AI harms — e.g. protecting your privacy from scrapers.', brief: brief('week2', '7_22'), set: 'week2-7_22' },
             { day: 'Thu', date: 'Jul 23', type: 'grp', short: 'Project 2: build for a value', topic: 'Project 2 — Project Day', desc: 'Build something that purposefully supports a human value.', brief: PROJECTS_URL, set: 'project2' },
         ],
