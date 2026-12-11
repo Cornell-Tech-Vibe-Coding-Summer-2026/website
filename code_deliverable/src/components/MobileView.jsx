@@ -323,6 +323,15 @@ export function MobileView() {
 
     const close = () => setOpen(null)
 
+    // Escape closes whatever is open (slides, submissions, desktop, readings…)
+    // and returns to the landing page. The brief pop-up catches Escape first
+    // and closes only itself.
+    useEffect(() => {
+        const onKey = (e) => { if (e.key === 'Escape') setOpen(null) }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [])
+
     // Deep links: /website/#glance | #syllabus | #activities | #projects | #submissions | #readings | #notepad | #phone
     useEffect(() => {
         const h = (window.location.hash || '').replace('#', '').toLowerCase()
