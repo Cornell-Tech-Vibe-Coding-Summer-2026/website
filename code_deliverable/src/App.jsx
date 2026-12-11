@@ -25,6 +25,10 @@ function useIsMobile() {
 }
 
 const LOW_RES_KEY = 'vibe-low-resource-mode'
+// The lite/3D choice is remembered for this tab session only (sessionStorage).
+// It used to live in localStorage, so one stray "Lite Mode" click pinned every
+// later visit to the lite view; drop that old value.
+try { localStorage.removeItem(LOW_RES_KEY) } catch { /* ignore */ }
 
 // Auto-detect: small device memory, few cores, prefers-reduced-motion, or
 // already on a touch device that's not mobile width (iPad). The user can
@@ -40,7 +44,7 @@ function detectLowRes() {
 function useLowResMode() {
   const [lowRes, setLowRes] = useState(() => {
     try {
-      const saved = localStorage.getItem(LOW_RES_KEY)
+      const saved = sessionStorage.getItem(LOW_RES_KEY)
       if (saved !== null) return saved === '1'
     } catch { /* ignore */ }
     return detectLowRes()
@@ -48,7 +52,7 @@ function useLowResMode() {
   const toggle = () => {
     setLowRes((prev) => {
       const next = !prev
-      try { localStorage.setItem(LOW_RES_KEY, next ? '1' : '0') } catch { /* ignore */ }
+      try { sessionStorage.setItem(LOW_RES_KEY, next ? '1' : '0') } catch { /* ignore */ }
       return next
     })
   }
@@ -197,10 +201,19 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
+  // If we're in lite because of ?lite/#hash, the 3D scene isn't mounted —
+  // reload at the clean path so it loads. Otherwise just toggle low-res.
+  const enter3D = () => {
+    if (forceLite) {
+      try { sessionStorage.setItem(LOW_RES_KEY, '0') } catch { /* ignore */ }
+      window.location.href = window.location.pathname
+    } else toggleLowRes()
+  }
+
   if (isMobile || lowRes || forceLite) {
     return (
       <>
-        <MobileView />
+        <MobileView onEnter3D={isMobile ? undefined : enter3D} />
         <button
           onClick={() => setPartnersOpen(true)}
           className="fixed bottom-4 left-4 z-[200] px-3 py-2 bg-[#00ff41]/15 hover:bg-[#00ff41]/25 backdrop-blur-md text-[#00ff41] text-[10px] font-mono uppercase tracking-widest rounded-full border border-[#00ff41]/30 transition-colors"
@@ -210,12 +223,7 @@ export default function App() {
         </button>
         {!isMobile && (
           <button
-            onClick={() => {
-              // If we're in lite because of ?lite/#hash, the 3D scene isn't mounted —
-              // reload at the clean path so it loads. Otherwise just toggle low-res.
-              if (forceLite) window.location.href = window.location.pathname
-              else toggleLowRes()
-            }}
+            onClick={enter3D}
             className="fixed bottom-4 right-4 z-[200] px-3 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-[10px] font-mono uppercase tracking-widest rounded-full border border-white/20 transition-colors"
             title="Switch to the 3D scene (more GPU/CPU intensive)"
           >
@@ -338,6 +346,14 @@ export default function App() {
         <p className="text-white/45 text-[10px] font-mono tracking-wider mt-0.5 drop-shadow-md">
           Hauke Sandhaus · Jonathan Segal · Wendy Ju
         </p>
+        {/* Shortcut into the monitor, whose welcome terminal holds the course at a glance */}
+        <button
+          onClick={() => setView('monitor')}
+          disabled={view !== 'default'}
+          className="pointer-events-auto mt-4 px-4 py-2 rounded-full bg-black/45 hover:bg-[#00ff41] backdrop-blur-md text-[#00ff41] hover:text-black text-[11px] font-mono font-bold uppercase tracking-widest border border-[#00ff41]/50 transition-colors"
+        >
+          ▸ Course at a glance
+        </button>
       </div>      {/* Reading View Overlay */}
       <AnimatePresence>
         {view === 'reading' && (

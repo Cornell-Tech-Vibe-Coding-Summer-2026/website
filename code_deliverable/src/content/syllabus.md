@@ -37,7 +37,7 @@
 
 **Office Hours:** Afternoons
 
-**Expectations and Resources for Student Success:** [Vibe Showcase Website](https://cornell-tech-vibe-coding-summer-2026.github.io/website/), [Individual Activities](https://vibe-coding-ethics.tech.cornell.edu/), [Group Projects](https://vibe-coding-ethics.tech.cornell.edu/projects/), [GitHub Classroom Repository](https://classroom.github.com/classrooms/245015926-cornell-tech-vibe-coding-summer-2026/assignments/class-repo)
+**Expectations and Resources for Student Success:** [Vibe Showcase Website](https://cornell-tech-vibe-coding-summer-2026.github.io/website/), [Individual Activities](https://vibe-coding-ethics.tech.cornell.edu/activities.html), [Group Projects](https://vibe-coding-ethics.tech.cornell.edu/projects/), [GitHub Classroom Repository](https://classroom.github.com/classrooms/245015926-cornell-tech-vibe-coding-summer-2026/assignments/class-repo)
 
 **Assignments, Exams, and Projects:**
 

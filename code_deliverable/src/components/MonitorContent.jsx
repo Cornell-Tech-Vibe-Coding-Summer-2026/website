@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
-import { FileText, Terminal, X, Globe, Folder, Presentation, Users } from 'lucide-react'
+import { FileText, Terminal, X, Globe, Folder, Presentation, Users, CalendarDays } from 'lucide-react'
 import { SlidesBrowser } from './SlidesBrowser'
 import { SubmissionsBrowser } from './SubmissionsBrowser'
+import { CourseGlance } from './CourseGlance'
+import { ACTIVITIES_URL, PROJECTS_URL, SCHEDULE_URL } from '../content/schedule'
 import { motion, useDragControls } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -13,12 +15,12 @@ const WINDOWS = {
     ACTIVITIES: 'activities',
     PROJECTS: 'projects',
     SLIDES: 'slides',
-    SUBMISSIONS: 'submissions'
+    SUBMISSIONS: 'submissions',
+    GLANCE: 'glance'
 }
 
-// Live pages on the class site (single source of truth — this repo hosts no copies).
-const ACTIVITIES_URL = 'https://vibe-coding-ethics.tech.cornell.edu/'
-const PROJECTS_URL = 'https://vibe-coding-ethics.tech.cornell.edu/projects/'
+// Live pages on the class site (single source of truth — this repo hosts no copies):
+// ACTIVITIES_URL / PROJECTS_URL / SCHEDULE_URL come from content/schedule.js.
 // The syllabus is fetched from the class repo at runtime; the bundled
 // ../content/syllabus.md is only a fallback if that fetch fails.
 const SYLLABUS_URL = 'https://vibe-coding-ethics.tech.cornell.edu/planning/syllabus.md'
@@ -77,29 +79,39 @@ const ASCII_BANNER = `   ╭─────────────────�
    │                                                    │
    ╰────────────────────────────────────────────────────╯`
 
-function WelcomeTerminal() {
+function WelcomeTerminal({ onOpenDay, onOpenSchedule }) {
     return (
         <div className="p-6 pt-5 font-mono text-xs leading-relaxed bg-[#0a0e0a] min-h-full">
-            <pre className="text-[#00ff41] text-[10px] mb-3 leading-tight whitespace-pre">{ASCII_BANNER}</pre>
-
-            <div className="text-[#00ff41]/70 text-[11px] mb-6 space-y-0.5">
-                <div>&gt; initializing course...</div>
-                <div>&gt; module: vibe-coding-ethics loaded</div>
-                <div>&gt; instructors online: hauke · jonathan · wendy</div>
-                <div>&gt; ready.</div>
+            {/* Banner and boot lines side by side, so the course at a glance
+                below fits on the first screen of the terminal. */}
+            <div className="flex items-end gap-6 mb-4">
+                <pre className="text-[#00ff41] text-[10px] leading-tight whitespace-pre shrink-0">{ASCII_BANNER}</pre>
+                <div className="text-[#00ff41]/70 text-[11px] space-y-0.5 pb-1">
+                    <div>&gt; initializing course...</div>
+                    <div>&gt; module: vibe-coding-ethics loaded</div>
+                    <div>&gt; instructors online: hauke · jonathan · wendy</div>
+                    <div>&gt; ready.</div>
+                </div>
             </div>
 
-            <div className="space-y-5 mb-6 max-w-[640px]">
+            <div className="space-y-5 mb-4 max-w-[780px]">
                 <div>
                     <div className="text-[#ffd166] text-[11px] font-bold mb-1 tracking-wider">? ISN'T "ETHICAL VIBE CODING" AN OXYMORON</div>
                     <div className="text-white/75 pl-3">
-                        Vibe coding is brain-<span className="text-[#00ff41]">off</span>: let the AI drive.<br />
+                        Vibe coding is brain-<span className="text-[#00ff41]">off</span>: let the AI drive.
                         Ethics is brain-<span className="text-[#00ff41]">on</span>: stop and think hard.<br />
-                        This class is the experiment in marrying them —<br />
-                        shipping fast while staying awake to the values<br />
-                        your tech embeds, and the harms it may propagate.
+                        This class is the experiment in marrying them — shipping fast while staying
+                        awake to the values your tech embeds, and the harms it may propagate.
                     </div>
                 </div>
+            </div>
+
+            {/* Course at a glance — right under the pitch, before the longer Q&A */}
+            <div className="mb-6 max-w-[820px] border border-[#00ff41]/20 rounded-md p-3 bg-[#00ff41]/[0.02]">
+                <CourseGlance onOpenDay={onOpenDay} onOpenSchedule={onOpenSchedule} />
+            </div>
+
+            <div className="space-y-5 mb-6 max-w-[640px]">
                 <div>
                     <div className="text-[#ffd166] text-[11px] font-bold mb-1 tracking-wider">? WHAT IS VIBE CODING</div>
                     <div className="text-white/75 pl-3">
@@ -171,8 +183,12 @@ export function MonitorContent({ onBack }) {
         [WINDOWS.ACTIVITIES]: false,
         [WINDOWS.PROJECTS]: false,
         [WINDOWS.SLIDES]: false,
-        [WINDOWS.SUBMISSIONS]: false
+        [WINDOWS.SUBMISSIONS]: false,
+        [WINDOWS.GLANCE]: false
     })
+    // Which submission set the SUBMISSIONS window should show; n remounts the
+    // browser so re-clicking a day always jumps back to it.
+    const [subsReq, setSubsReq] = useState({ set: null, n: 0 })
     const [focused, setFocused] = useState(WINDOWS.TERMINAL)
 
     // Fetch the canonical syllabus from the class site; fall back to the bundled copy.
@@ -196,6 +212,16 @@ export function MonitorContent({ onBack }) {
 
     const zFor = (id) => (focused === id ? 30 : 10)
 
+    // Open a window (never toggles it closed) and bring it to the front.
+    const openWindow = (id) => {
+        setOpenWindows(prev => ({ ...prev, [id]: true }))
+        setFocused(id)
+    }
+    const openDay = (setId) => {
+        setSubsReq(prev => ({ set: setId, n: prev.n + 1 }))
+        openWindow(WINDOWS.SUBMISSIONS)
+    }
+
     return (
         <div className="w-[1024px] h-[640px] bg-[#050505] overflow-hidden relative font-mono select-none border-4 border-[#1a1a1a] rounded-sm cursor-auto pointer-events-auto">
             {/* Desktop Wallpaper */}
@@ -208,13 +234,23 @@ export function MonitorContent({ onBack }) {
             <div className="absolute inset-0 bg-gradient-to-tr from-blue-900/10 via-transparent to-pink-900/10 pointer-events-none" />
 
             {/* Desktop Icons */}
-            <div className="absolute top-6 left-6 flex flex-col gap-5 z-[5]">
+            <div className="absolute top-5 left-6 flex flex-col gap-3 z-[5]">
+                <div
+                    className="flex flex-col items-center gap-2 group cursor-pointer active:scale-95 transition-transform"
+                    onClick={() => toggleWindow(WINDOWS.GLANCE)}
+                >
+                    <div className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
+                        <CalendarDays className="text-orange-300 group-hover:text-orange-200 transition-colors" size={22} />
+                    </div>
+                    <span className="text-white/80 text-[10px] font-bold tracking-wide bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-md">at-a-glance.url</span>
+                </div>
+
                 <div
                     className="flex flex-col items-center gap-2 group cursor-pointer active:scale-95 transition-transform"
                     onClick={() => toggleWindow(WINDOWS.SYLLABUS)}
                 >
-                    <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
-                        <FileText className="text-blue-400 group-hover:text-blue-300 transition-colors" size={24} />
+                    <div className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
+                        <FileText className="text-blue-400 group-hover:text-blue-300 transition-colors" size={22} />
                     </div>
                     <span className="text-white/80 text-[10px] font-bold tracking-wide bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-md">syllabus.md</span>
                 </div>
@@ -223,8 +259,8 @@ export function MonitorContent({ onBack }) {
                     className="flex flex-col items-center gap-2 group cursor-pointer active:scale-95 transition-transform"
                     onClick={() => toggleWindow(WINDOWS.ACTIVITIES)}
                 >
-                    <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
-                        <Globe className="text-purple-400 group-hover:text-purple-300 transition-colors" size={24} />
+                    <div className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
+                        <Globe className="text-purple-400 group-hover:text-purple-300 transition-colors" size={22} />
                     </div>
                     <span className="text-white/80 text-[10px] font-bold tracking-wide bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-md">activities.url</span>
                 </div>
@@ -233,8 +269,8 @@ export function MonitorContent({ onBack }) {
                     className="flex flex-col items-center gap-2 group cursor-pointer active:scale-95 transition-transform"
                     onClick={() => toggleWindow(WINDOWS.PROJECTS)}
                 >
-                    <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
-                        <Folder className="text-green-400 group-hover:text-green-300 transition-colors" size={24} />
+                    <div className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
+                        <Folder className="text-green-400 group-hover:text-green-300 transition-colors" size={22} />
                     </div>
                     <span className="text-white/80 text-[10px] font-bold tracking-wide bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-md">projects.url</span>
                 </div>
@@ -243,8 +279,8 @@ export function MonitorContent({ onBack }) {
                     className="flex flex-col items-center gap-2 group cursor-pointer active:scale-95 transition-transform"
                     onClick={() => toggleWindow(WINDOWS.SLIDES)}
                 >
-                    <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
-                        <Presentation className="text-yellow-400 group-hover:text-yellow-300 transition-colors" size={24} />
+                    <div className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
+                        <Presentation className="text-yellow-400 group-hover:text-yellow-300 transition-colors" size={22} />
                     </div>
                     <span className="text-white/80 text-[10px] font-bold tracking-wide bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-md">slides/</span>
                 </div>
@@ -253,8 +289,8 @@ export function MonitorContent({ onBack }) {
                     className="flex flex-col items-center gap-2 group cursor-pointer active:scale-95 transition-transform"
                     onClick={() => toggleWindow(WINDOWS.SUBMISSIONS)}
                 >
-                    <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
-                        <Users className="text-cyan-400 group-hover:text-cyan-300 transition-colors" size={24} />
+                    <div className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
+                        <Users className="text-cyan-400 group-hover:text-cyan-300 transition-colors" size={22} />
                     </div>
                     <span className="text-white/80 text-[10px] font-bold tracking-wide bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-md">submissions/</span>
                 </div>
@@ -263,8 +299,8 @@ export function MonitorContent({ onBack }) {
                     className="flex flex-col items-center gap-2 group cursor-pointer active:scale-95 transition-transform"
                     onClick={() => toggleWindow(WINDOWS.TERMINAL)}
                 >
-                    <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
-                        <Terminal className="text-green-400 group-hover:text-green-300 transition-colors" size={24} />
+                    <div className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
+                        <Terminal className="text-green-400 group-hover:text-green-300 transition-colors" size={22} />
                     </div>
                     <span className="text-white/80 text-[10px] font-bold tracking-wide bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-md">welcome.sh</span>
                 </div>
@@ -278,9 +314,27 @@ export function MonitorContent({ onBack }) {
                 onClose={() => toggleWindow(WINDOWS.TERMINAL)}
                 onFocus={() => setFocused(WINDOWS.TERMINAL)}
                 zIndex={zFor(WINDOWS.TERMINAL)}
-                x={130} y={20} width={870} height={560}
+                x={128} y={8} width={876} height={584}
             >
-                <WelcomeTerminal />
+                <WelcomeTerminal onOpenDay={openDay} onOpenSchedule={() => openWindow(WINDOWS.GLANCE)} />
+            </Window>
+
+            {/* Course at a glance — the full schedule page on the class site */}
+            <Window
+                title="COURSE AT A GLANCE — vibe-coding-ethics.tech.cornell.edu/schedule"
+                icon={CalendarDays}
+                isOpen={openWindows[WINDOWS.GLANCE]}
+                onClose={() => toggleWindow(WINDOWS.GLANCE)}
+                onFocus={() => setFocused(WINDOWS.GLANCE)}
+                zIndex={zFor(WINDOWS.GLANCE)}
+                x={160} y={25} width={840} height={570}
+            >
+                <iframe
+                    src={SCHEDULE_URL}
+                    title="Course at a glance"
+                    className="w-full h-full bg-[#050505] border-0"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                />
             </Window>
 
             {/* Syllabus Window */}
@@ -374,7 +428,7 @@ export function MonitorContent({ onBack }) {
                 zIndex={zFor(WINDOWS.SUBMISSIONS)}
                 x={140} y={20} width={860} height={580}
             >
-                <SubmissionsBrowser />
+                <SubmissionsBrowser key={subsReq.n} initialSet={subsReq.set} />
             </Window>
 
             {/* Taskbar */}
@@ -419,6 +473,12 @@ export function MonitorContent({ onBack }) {
                         className={`w-8 h-8 flex items-center justify-center rounded transition-all ${openWindows[WINDOWS.SLIDES] ? 'bg-white/10 border-b-2 border-yellow-500' : 'hover:bg-white/5 opacity-50'}`}
                     >
                         <Presentation size={16} className="text-yellow-400" />
+                    </button>
+                    <button
+                        onClick={() => toggleWindow(WINDOWS.GLANCE)}
+                        className={`w-8 h-8 flex items-center justify-center rounded transition-all ${openWindows[WINDOWS.GLANCE] ? 'bg-white/10 border-b-2 border-orange-400' : 'hover:bg-white/5 opacity-50'}`}
+                    >
+                        <CalendarDays size={16} className="text-orange-300" />
                     </button>
                     <button
                         onClick={() => toggleWindow(WINDOWS.SUBMISSIONS)}

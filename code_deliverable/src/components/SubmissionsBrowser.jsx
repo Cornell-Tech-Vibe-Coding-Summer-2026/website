@@ -17,7 +17,8 @@ const pitchEmbed = (u = '') => (ytId(u) ? ytEmbed(u) : drivePreview(u))
 //
 // Activities list one entry per student; group projects add team members and a
 // one-line blurb of what the team built, since a title alone doesn't say much.
-export function SubmissionsBrowser() {
+// initialSet: open on this set id (e.g. from a day in the course-at-a-glance grid).
+export function SubmissionsBrowser({ initialSet } = {}) {
     const firstLive = SUBMISSION_SETS.find(hasEntries) || SUBMISSION_SETS[0]
     // Deep link straight to a tab: #submissions/<set id> (e.g. #submissions/final), or #final.
     const hashSet = (() => {
@@ -25,7 +26,9 @@ export function SubmissionsBrowser() {
         const id = h.startsWith('submissions/') ? h.slice('submissions/'.length) : h === 'final' ? 'final' : null
         return id && SUBMISSION_SETS.some((s) => s.id === id) ? id : null
     })()
-    const [setId, setSetId] = useState(hashSet || firstLive.id)
+    const validInitial = initialSet && SUBMISSION_SETS.some((s) => s.id === initialSet) ? initialSet : null
+    const [setId, setSetId] = useState(validInitial || hashSet || firstLive.id)
+    // (Parents pass a fresh `key` with each new initialSet, so this only needs to seed state.)
     const set = SUBMISSION_SETS.find((s) => s.id === setId) || SUBMISSION_SETS[0]
     const [entryId, setEntryId] = useState(set.entries[0]?.id)
     // Several activities have an index page linking to per-attempt files, so you

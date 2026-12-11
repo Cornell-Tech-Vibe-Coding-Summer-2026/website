@@ -10,9 +10,9 @@ import { VIBE_FEED } from '../content/vibe-feed'
 import { VibeReel } from './VibeReel'
 import { SlidesBrowser } from './SlidesBrowser'
 import { SubmissionsBrowser } from './SubmissionsBrowser'
+import { CourseGlance } from './CourseGlance'
+import { ACTIVITIES_URL, PROJECTS_URL, SCHEDULE_URL } from '../content/schedule'
 
-const ACTIVITIES_URL = 'https://vibe-coding-ethics.tech.cornell.edu/'
-const PROJECTS_URL = 'https://vibe-coding-ethics.tech.cornell.edu/projects/'
 // Syllabus is fetched from the class repo at runtime (single source of truth);
 // the bundled ../content/syllabus.md is only a fallback.
 const SYLLABUS_URL = 'https://vibe-coding-ethics.tech.cornell.edu/planning/syllabus.md'
@@ -43,7 +43,7 @@ function PhoneModal() {
     )
 }
 
-function TerminalModal() {
+function TerminalModal({ onOpenDay, onOpenSchedule }) {
     return (
         <div className="p-5 font-mono text-xs leading-relaxed bg-[#0a0e0a] min-h-full">
             <div className="text-[#00ff41] text-[11px] mb-4 leading-tight">
@@ -64,6 +64,9 @@ function TerminalModal() {
                     <div className="text-white/75 text-[11px]">
                         Vibe coding is brain-<span className="text-[#00ff41]">off</span>: let the AI drive. Ethics is brain-<span className="text-[#00ff41]">on</span>: stop and think hard. This class is the experiment in marrying them — shipping fast while staying awake to the values your tech embeds, and the harms it may propagate.
                     </div>
+                </div>
+                <div className="border border-[#00ff41]/20 rounded-md p-2.5 bg-[#00ff41]/[0.02]">
+                    <CourseGlance compact onOpenDay={onOpenDay} onOpenSchedule={onOpenSchedule} />
                 </div>
                 <div>
                     <div className="text-[#ffd166] text-[10px] font-bold mb-1 tracking-wider">? WHAT IS VIBE CODING</div>
@@ -147,6 +150,17 @@ function SyllabusModal() {
     )
 }
 
+function GlanceModal() {
+    return (
+        <iframe
+            src={SCHEDULE_URL}
+            title="Course at a glance"
+            className="w-full h-full bg-[#050505] border-0"
+            sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+        />
+    )
+}
+
 function ActivitiesModal() {
     return (
         <iframe
@@ -169,8 +183,8 @@ function ProjectsModal() {
     )
 }
 
-function DesktopModal({ onClose, initialTab }) {
-    const [tab, setTab] = useState(initialTab || 'syllabus')
+function DesktopModal({ initialTab, onOpenDay }) {
+    const [tab, setTab] = useState(initialTab || 'glance')
     return (
         <div className="flex flex-col h-full bg-[#050505] font-mono">
             {/* Fake desktop wallpaper */}
@@ -183,12 +197,12 @@ function DesktopModal({ onClose, initialTab }) {
             <div className="absolute inset-0 bg-gradient-to-tr from-blue-900/10 via-transparent to-pink-900/10 pointer-events-none" />
 
             {/* Tab bar */}
-            <div className="relative z-10 flex gap-1 p-2 bg-[#0e101a] border-b border-white/5">
-                {[['syllabus', '📄 Syllabus'], ['activities', '🌐 Activities'], ['projects', '📁 Projects'], ['terminal', '> Terminal']].map(([id, label]) => (
+            <div className="relative z-10 flex gap-1 p-2 bg-[#0e101a] border-b border-white/5 overflow-x-auto">
+                {[['glance', '🗓️ At a glance'], ['syllabus', '📄 Syllabus'], ['activities', '🌐 Activities'], ['projects', '📁 Projects'], ['terminal', '> Terminal']].map(([id, label]) => (
                     <button
                         key={id}
                         onClick={() => setTab(id)}
-                        className={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded transition-all ${tab === id ? 'bg-white/10 text-white' : 'text-white/30 hover:text-white/60'}`}
+                        className={`shrink-0 px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded transition-all ${tab === id ? 'bg-white/10 text-white' : 'text-white/30 hover:text-white/60'}`}
                     >
                         {label}
                     </button>
@@ -196,7 +210,8 @@ function DesktopModal({ onClose, initialTab }) {
             </div>
 
             <div className="relative z-10 flex-1 overflow-y-auto bg-[#131520]">
-                {tab === 'terminal' && <TerminalModal />}
+                {tab === 'glance' && <GlanceModal />}
+                {tab === 'terminal' && <TerminalModal onOpenDay={onOpenDay} onOpenSchedule={() => setTab('glance')} />}
                 {tab === 'syllabus' && <SyllabusModal />}
                 {tab === 'activities' && <ActivitiesModal />}
                 {tab === 'projects' && <ProjectsModal />}
@@ -224,7 +239,7 @@ function NotepadModal() {
 
 // Desk item card definitions
 const DESK_ITEMS = [
-    { id: 'desktop', label: 'Desktop', sublabel: 'Syllabus · Activities · Projects', links: [['syllabus', 'Syllabus'], ['activities', 'Activities'], ['projects', 'Group Projects']], icon: '🖥️', wide: true },
+    { id: 'desktop', label: 'Desktop', sublabel: 'At a glance · Syllabus · Activities · Projects', links: [['glance', 'At a glance'], ['syllabus', 'Syllabus'], ['activities', 'Activities'], ['projects', 'Group Projects']], icon: '🖥️', wide: true },
     { id: 'slides',  label: 'Slides',  sublabel: 'Lecture Decks by Day', icon: '📽️', wide: false },
     { id: 'submissions', label: 'Submissions', sublabel: 'Student Sites · Group Projects', icon: '🗂️', wide: false },
     { id: 'phone',   label: 'Phone',   sublabel: 'Social Feed',     icon: '📱', wide: false },
@@ -295,17 +310,26 @@ function FullscreenModal({ title, onClose, children }) {
     )
 }
 
-export function MobileView() {
+// onEnter3D: set on desktop-sized screens only — shows the "Enter the 3D desk" button.
+export function MobileView({ onEnter3D } = {}) {
     const [open, setOpen] = useState(null) // id of open item
-    const [desktopTab, setDesktopTab] = useState('syllabus')
+    const [desktopTab, setDesktopTab] = useState('glance')
+    // Submission set to open (from a day in the glance grid); n remounts the browser.
+    const [subsReq, setSubsReq] = useState({ set: null, n: 0 })
+    const openDay = (setId) => {
+        setSubsReq(prev => ({ set: setId, n: prev.n + 1 }))
+        setOpen('submissions')
+    }
+    const openDesktop = (tab) => { setDesktopTab(tab); setOpen('desktop') }
 
     const close = () => setOpen(null)
 
-    // Deep links: /website/#syllabus | #activities | #projects | #submissions | #readings | #notepad | #phone
+    // Deep links: /website/#glance | #syllabus | #activities | #projects | #submissions | #readings | #notepad | #phone
     useEffect(() => {
         const h = (window.location.hash || '').replace('#', '').toLowerCase()
         if (!h) return
-        if (h === 'syllabus' || h === 'activities' || h === 'projects') { setDesktopTab(h); setOpen('desktop') }
+        if (h === 'syllabus' || h === 'activities' || h === 'projects' || h === 'glance') { setDesktopTab(h); setOpen('desktop') }
+        else if (h === 'schedule' || h === 'at-a-glance') { setDesktopTab('glance'); setOpen('desktop') }
         else if (h === 'readings' || h === 'papers') setOpen('papers')
         else if (h === 'slides' || h === 'decks') setOpen('slides')
         else if (h === 'submissions' || h === 'gallery' || h.startsWith('submissions/') || h === 'final') setOpen('submissions')
@@ -344,22 +368,19 @@ export function MobileView() {
                 <p className="text-white/35 text-[10px] font-mono tracking-wider">
                     Hauke Sandhaus · Jonathan Segal · Wendy Ju
                 </p>
+                {onEnter3D && (
+                    <button
+                        onClick={onEnter3D}
+                        className="mt-5 inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-[#00ff41] hover:bg-white text-black text-xs font-mono font-bold uppercase tracking-widest shadow-[0_0_24px_rgba(0,255,65,0.35)] transition-colors"
+                        title="Switch to the interactive 3D desk (uses more GPU/CPU)"
+                    >
+                        ▶ Enter the 3D desk
+                        <span className="font-normal normal-case tracking-normal text-black/60">you're in the lite view</span>
+                    </button>
+                )}
             </div>
 
-            {/* Desk — the main sections (nav lives here, up top) */}
-            <div className="relative z-10 px-6 mb-3">
-                <span className="text-white/25 text-[10px] font-mono uppercase tracking-[0.2em]">— desk —</span>
-                <p className="text-white/30 text-[11px] mt-1.5">Tap any item to open it.</p>
-            </div>
-            <div className="relative z-10 px-4 pb-8">
-                <div className="grid grid-cols-2 gap-3">
-                    {DESK_ITEMS.map(item => (
-                        <DeskCard key={item.id} item={item} onClick={() => setOpen(item.id)} onLink={(tab) => { setDesktopTab(tab); setOpen('desktop') }} />
-                    ))}
-                </div>
-            </div>
-
-            {/* Welcome / pitch content inline so the landing has substance */}
+            {/* Welcome: pitch + oxymoron + course at a glance, before the desk */}
             <div className="relative z-10 px-6 pb-6 space-y-5">
                 <div className="border-l-2 border-[#00ff41]/50 pl-4 py-1">
                     <p className="text-white/80 text-[14px] leading-relaxed">
@@ -377,6 +398,28 @@ export function MobileView() {
                             Vibe coding is brain-<span className="text-[#00ff41]">off</span>: let the AI drive. Ethics is brain-<span className="text-[#00ff41]">on</span>: stop and think hard. This class is the experiment in marrying them — shipping fast while staying awake to the values your tech embeds, and the harms it may propagate.
                         </p>
                     </div>
+                    <div className="border border-[#00ff41]/20 rounded-lg p-3 bg-[#00ff41]/[0.02]">
+                        <CourseGlance compact onOpenDay={openDay} onOpenSchedule={() => openDesktop('glance')} />
+                    </div>
+                </div>
+            </div>
+
+            {/* Desk — the main sections, right under the intro + course at a glance */}
+            <div className="relative z-10 px-6 mb-3">
+                <span className="text-white/25 text-[10px] font-mono uppercase tracking-[0.2em]">— desk —</span>
+                <p className="text-white/30 text-[11px] mt-1.5">Tap any item to open it.</p>
+            </div>
+            <div className="relative z-10 px-4 pb-8">
+                <div className="grid grid-cols-2 gap-3">
+                    {DESK_ITEMS.map(item => (
+                        <DeskCard key={item.id} item={item} onClick={() => setOpen(item.id)} onLink={openDesktop} />
+                    ))}
+                </div>
+            </div>
+
+            {/* The longer Q&A */}
+            <div className="relative z-10 px-6 pb-6 space-y-5">
+                <div className="space-y-4">
                     <div>
                         <p className="text-[#ffd166] text-[10px] font-mono font-bold tracking-widest mb-1">? WHAT IS VIBE CODING</p>
                         <p className="text-white/70 text-[13px] leading-relaxed">
@@ -422,7 +465,7 @@ export function MobileView() {
             <AnimatePresence>
                 {open === 'desktop' && (
                     <FullscreenModal title="Desktop" onClose={close}>
-                        <DesktopModal onClose={close} initialTab={desktopTab} />
+                        <DesktopModal initialTab={desktopTab} onOpenDay={openDay} />
                     </FullscreenModal>
                 )}
                 {open === 'slides' && (
@@ -432,7 +475,7 @@ export function MobileView() {
                 )}
                 {open === 'submissions' && (
                     <FullscreenModal title="Submissions" onClose={close}>
-                        <SubmissionsBrowser />
+                        <SubmissionsBrowser key={subsReq.n} initialSet={subsReq.set} />
                     </FullscreenModal>
                 )}
                 {open === 'phone' && (
