@@ -213,7 +213,7 @@ export default function App() {
   if (isMobile || lowRes || forceLite) {
     return (
       <>
-        <MobileView onEnter3D={isMobile ? undefined : enter3D} />
+        <MobileView />
         <button
           onClick={() => setPartnersOpen(true)}
           className="fixed bottom-4 left-4 z-[200] px-3 py-2 bg-[#00ff41]/15 hover:bg-[#00ff41]/25 backdrop-blur-md text-[#00ff41] text-[10px] font-mono uppercase tracking-widest rounded-full border border-[#00ff41]/30 transition-colors"
@@ -224,10 +224,10 @@ export default function App() {
         {!isMobile && (
           <button
             onClick={enter3D}
-            className="fixed bottom-4 right-4 z-[200] px-3 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-[10px] font-mono uppercase tracking-widest rounded-full border border-white/20 transition-colors"
-            title="Switch to the 3D scene (more GPU/CPU intensive)"
+            className="fixed bottom-4 right-4 z-[200] px-5 py-2.5 bg-[#00ff41] hover:bg-white text-black text-[11px] font-mono font-bold uppercase tracking-widest rounded-full shadow-[0_0_24px_rgba(0,255,65,0.35)] transition-colors"
+            title="Switch to the interactive 3D desk (more GPU/CPU intensive)"
           >
-            ⤴ 3D Scene
+            ▶ Enter the 3D desk
           </button>
         )}
         <AnimatePresence>
@@ -346,14 +346,6 @@ export default function App() {
         <p className="text-white/45 text-[10px] font-mono tracking-wider mt-0.5 drop-shadow-md">
           Hauke Sandhaus · Jonathan Segal · Wendy Ju
         </p>
-        {/* Shortcut into the monitor, whose welcome terminal holds the course at a glance */}
-        <button
-          onClick={() => setView('monitor')}
-          disabled={view !== 'default'}
-          className="pointer-events-auto mt-4 px-4 py-2 rounded-full bg-black/45 hover:bg-[#00ff41] backdrop-blur-md text-[#00ff41] hover:text-black text-[11px] font-mono font-bold uppercase tracking-widest border border-[#00ff41]/50 transition-colors"
-        >
-          ▸ Course at a glance
-        </button>
       </div>      {/* Reading View Overlay */}
       <AnimatePresence>
         {view === 'reading' && (

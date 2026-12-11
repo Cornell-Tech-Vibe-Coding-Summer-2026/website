@@ -241,7 +241,7 @@ function NotepadModal() {
 const DESK_ITEMS = [
     { id: 'desktop', label: 'Desktop', sublabel: 'At a glance · Syllabus · Activities · Projects', links: [['glance', 'At a glance'], ['syllabus', 'Syllabus'], ['activities', 'Activities'], ['projects', 'Group Projects']], icon: '🖥️', wide: true },
     { id: 'slides',  label: 'Slides',  sublabel: 'Lecture Decks by Day', icon: '📽️', wide: false },
-    { id: 'submissions', label: 'Submissions', sublabel: 'Student Sites · Group Projects', icon: '🗂️', wide: false },
+    { id: 'submissions', label: 'Student Submissions', sublabel: 'Live Sites · Group Projects', icon: '🗂️', wide: false },
     { id: 'phone',   label: 'Phone',   sublabel: 'Social Feed',     icon: '📱', wide: false },
     { id: 'notepad', label: 'AI Disclosure', sublabel: 'Colophon',  icon: '📝', wide: false },
     { id: 'book',    label: 'Values at Play', sublabel: 'Core Framework', icon: '📖', wide: false },
@@ -310,8 +310,7 @@ function FullscreenModal({ title, onClose, children }) {
     )
 }
 
-// onEnter3D: set on desktop-sized screens only — shows the "Enter the 3D desk" button.
-export function MobileView({ onEnter3D } = {}) {
+export function MobileView() {
     const [open, setOpen] = useState(null) // id of open item
     const [desktopTab, setDesktopTab] = useState('glance')
     // Submission set to open (from a day in the glance grid); n remounts the browser.
@@ -368,16 +367,6 @@ export function MobileView({ onEnter3D } = {}) {
                 <p className="text-white/35 text-[10px] font-mono tracking-wider">
                     Hauke Sandhaus · Jonathan Segal · Wendy Ju
                 </p>
-                {onEnter3D && (
-                    <button
-                        onClick={onEnter3D}
-                        className="mt-5 inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-[#00ff41] hover:bg-white text-black text-xs font-mono font-bold uppercase tracking-widest shadow-[0_0_24px_rgba(0,255,65,0.35)] transition-colors"
-                        title="Switch to the interactive 3D desk (uses more GPU/CPU)"
-                    >
-                        ▶ Enter the 3D desk
-                        <span className="font-normal normal-case tracking-normal text-black/60">you're in the lite view</span>
-                    </button>
-                )}
             </div>
 
             {/* Welcome: pitch + oxymoron + course at a glance, before the desk */}
@@ -474,7 +463,7 @@ export function MobileView({ onEnter3D } = {}) {
                     </FullscreenModal>
                 )}
                 {open === 'submissions' && (
-                    <FullscreenModal title="Submissions" onClose={close}>
+                    <FullscreenModal title="Student Submissions" onClose={close}>
                         <SubmissionsBrowser key={subsReq.n} initialSet={subsReq.set} />
                     </FullscreenModal>
                 )}

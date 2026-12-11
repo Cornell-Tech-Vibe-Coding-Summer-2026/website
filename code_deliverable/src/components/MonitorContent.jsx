@@ -234,7 +234,7 @@ export function MonitorContent({ onBack }) {
             <div className="absolute inset-0 bg-gradient-to-tr from-blue-900/10 via-transparent to-pink-900/10 pointer-events-none" />
 
             {/* Desktop Icons */}
-            <div className="absolute top-5 left-6 flex flex-col gap-3 z-[5]">
+            <div className="absolute top-4 left-6 flex flex-col gap-2 z-[5]">
                 <div
                     className="flex flex-col items-center gap-2 group cursor-pointer active:scale-95 transition-transform"
                     onClick={() => toggleWindow(WINDOWS.GLANCE)}
@@ -292,7 +292,7 @@ export function MonitorContent({ onBack }) {
                     <div className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-all shadow-lg backdrop-blur-sm">
                         <Users className="text-cyan-400 group-hover:text-cyan-300 transition-colors" size={22} />
                     </div>
-                    <span className="text-white/80 text-[10px] font-bold tracking-wide bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-md">submissions/</span>
+                    <span className="text-white/80 text-[10px] font-bold tracking-wide bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-md text-center leading-tight">student<br />submissions/</span>
                 </div>
 
                 <div
@@ -420,7 +420,7 @@ export function MonitorContent({ onBack }) {
 
             {/* Submissions Window (student live sites + group projects) */}
             <Window
-                title="SUBMISSIONS — student live sites"
+                title="STUDENT SUBMISSIONS — live sites"
                 icon={Users}
                 isOpen={openWindows[WINDOWS.SUBMISSIONS]}
                 onClose={() => toggleWindow(WINDOWS.SUBMISSIONS)}
