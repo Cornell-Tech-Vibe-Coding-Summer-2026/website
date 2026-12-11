@@ -311,5 +311,13 @@ for (const [setId, handles] of Object.entries(DAY_PICKS)) {
     set.entries.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0))
 }
 
+// Final teams: each team repo's ROOT page is their final-project overview —
+// one page linking every deliverable (research deck, canvas, persona,
+// storyboard, reports, pitch). The live app sits in code_deliverable/.
+const finalSet = SUBMISSION_SETS.find((s) => s.id === 'final')
+finalSet?.entries.forEach((e) => {
+    if (!e.overview && e.url) e.overview = e.url.replace(/code_deliverable\/?$/, '')
+})
+
 // Sets with no entries yet render a "posted after class" placeholder.
 export const hasEntries = (set) => Array.isArray(set.entries) && set.entries.length > 0

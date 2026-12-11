@@ -53,13 +53,15 @@ export function SubmissionsBrowser({ initialSet } = {}) {
     // A video entry has no live site — its "site" view is the embedded player.
     const hasVideo = !!entry?.video
     const siteSrc = hasVideo ? ytEmbed(entry.video) : entry?.url
-    const frameUrl = view === 'report' && entry?.report ? entry.report
+    const frameUrl = view === 'overview' && entry?.overview ? entry.overview
+        : view === 'report' && entry?.report ? entry.report
         : view === 'planning' && entry?.planningReport ? entry.planningReport
         : view === 'pitch' && entry?.pitch ? pitchEmbed(entry.pitch)
         : view === 'deck' && entry?.deck ? entry.deck
         : view === 'finalDeck' && entry?.finalDeck ? entry.finalDeck : siteSrc
     // Opening in a new tab should go to the real YouTube page, not the embed.
-    const openHref = view === 'report' && entry?.report ? entry.report
+    const openHref = view === 'overview' && entry?.overview ? entry.overview
+        : view === 'report' && entry?.report ? entry.report
         : view === 'planning' && entry?.planningReport ? entry.planningReport
         : view === 'pitch' && entry?.pitch ? entry.pitch
         : view === 'deck' && entry?.deck ? entry.deck
@@ -132,7 +134,22 @@ export function SubmissionsBrowser({ initialSet } = {}) {
                         >
                             ↺ {view === 'report' ? 'Site' : 'Back'}
                         </button>
-                        {/* Deliverables in checkpoint order: Verify → Plan → Build → Present */}
+                        {/* Final teams' overview page (every deliverable on one page), then
+                            the deliverables in checkpoint order: Verify → Plan → Build → Present */}
+                        {entry.overview && (
+                            <button
+                                onClick={() => setView((v) => (v === 'overview' ? 'site' : 'overview'))}
+                                onPointerDown={(e) => e.stopPropagation()}
+                                title="The team's final-project page — every deliverable on one page"
+                                className={`px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border transition-colors ${
+                                    view === 'overview'
+                                        ? 'bg-[#00ff41]/15 text-[#00ff41] border-[#00ff41]/40'
+                                        : 'bg-white/5 text-white/70 border-white/15 hover:bg-white/10'
+                                }`}
+                            >
+                                Overview
+                            </button>
+                        )}
                         {entry.deck && (
                             <button
                                 onClick={() => setView((v) => (v === 'deck' ? 'site' : 'deck'))}
