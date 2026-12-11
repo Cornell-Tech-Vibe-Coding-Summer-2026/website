@@ -8,6 +8,7 @@ import { SceneLayout } from './SceneLayout'
 import { DEBUG_SCREENS } from './screenFlags'
 import { PhoneAnimation } from './PhoneAnimation'
 import { FunkoPops } from './FunkoPops'
+import { SoftLoad } from './SoftLoad'
 import { Mug } from './Mug'
 
 // --- Hitbox Component ---
@@ -414,7 +415,7 @@ export function InteractiveScene({
             />
 
             {/* Instructor Funko Pops on the desk */}
-            <FunkoPops />
+            <SoftLoad><FunkoPops /></SoftLoad>
 
             {/* Cornell-Tech-branded mug (replaces the default cup) */}
             <Mug onClick={() => setShowLeva((v) => !v)} />

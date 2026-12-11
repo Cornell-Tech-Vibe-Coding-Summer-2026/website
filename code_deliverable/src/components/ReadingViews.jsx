@@ -240,7 +240,7 @@ const GROUP_DEFS = [
 
 function GroupDivider({ id, label, sub }) {
     return (
-        <div id={id} className="flex-shrink-0 w-14 h-[550px] flex items-center justify-center snap-center">
+        <div id={id} className="flex-shrink-0 w-12 sm:w-14 self-stretch flex items-center justify-center snap-start">
             <div className="[writing-mode:vertical-rl] rotate-180 text-center px-1">
                 <span className="font-serif font-bold text-lg text-[#2a2a2a] tracking-wide whitespace-nowrap">{label}</span>
                 <span className="block text-[10px] text-gray-500 mt-3 uppercase tracking-[0.2em] whitespace-nowrap">{sub}</span>
@@ -257,10 +257,10 @@ function ReadingCard({ reading }) {
             href={reading.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-shrink-0 w-[425px] h-[550px] bg-white shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-200 p-8 flex flex-col snap-center group rounded-sm"
+            className="flex-shrink-0 w-[min(400px,70vw)] h-full max-h-[440px] bg-white shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-200 p-5 sm:p-7 flex flex-col snap-center group rounded-sm"
         >
-            <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center gap-2 shrink-0">
                     <span className={`text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border ${tag.color}`}>
                         {tag.label}
                     </span>
@@ -270,11 +270,11 @@ function ReadingCard({ reading }) {
                         </span>
                     )}
                 </div>
-                <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest">
+                <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest text-right truncate">
                     {reading.venue}
                 </span>
             </div>
-            <h3 className="text-xl font-bold mb-2 font-serif text-[#1a1a1a] leading-tight">
+            <h3 className="text-lg sm:text-xl font-bold mb-2 font-serif text-[#1a1a1a] leading-tight">
                 {reading.title}
             </h3>
             <p className="text-sm text-gray-500 italic mb-5">{reading.authors}</p>
@@ -312,16 +312,16 @@ export function SuggestedReadingsView({ onClose, origin }) {
                 animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
                 exit={initial}
                 transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                className="bg-[#f0efeb] text-gray-900 w-full max-w-6xl h-[90vh] p-8 rounded-lg shadow-2xl overflow-hidden relative flex flex-col origin-center"
+                className="bg-[#f0efeb] text-gray-900 w-[calc(100%-1.5rem)] max-w-6xl h-[88vh] max-h-[760px] p-5 sm:p-8 rounded-lg shadow-2xl overflow-hidden relative flex flex-col origin-center"
                 onClick={(e) => e.stopPropagation()}
             >
-                <button onClick={onClose} className="absolute top-6 right-6 text-2xl opacity-50 hover:opacity-100 z-10">
+                <button onClick={onClose} aria-label="Close readings" className="absolute top-4 right-4 sm:top-6 sm:right-6 text-2xl opacity-50 hover:opacity-100 z-10">
                     ✕
                 </button>
 
-                <div className="mb-4 pr-12">
-                    <h2 className="text-3xl font-bold text-[#222] font-serif">Suggested Readings</h2>
-                    <p className="text-sm text-gray-500 mt-1">
+                <div className="mb-2 sm:mb-4 pr-10 sm:pr-12 shrink-0">
+                    <h2 className="text-2xl sm:text-3xl font-bold text-[#222] font-serif">Suggested Readings</h2>
+                    <p className="text-xs sm:text-sm text-gray-500 mt-1">
                         Grouped by week. <span className="text-green-800 font-semibold">★ Required</span> before class; the rest are recommended background. Click any card to open the source, or see the{' '}
                         <a href="https://vibe-coding-ethics.tech.cornell.edu/instructions.html?file=planning/readings.md&title=Course%20Readings" target="_blank" rel="noopener noreferrer" className="text-green-800 underline font-medium">full list by session ↗</a>.
                     </p>
@@ -338,7 +338,9 @@ export function SuggestedReadingsView({ onClose, origin }) {
                     </div>
                 </div>
 
-                <div className="flex-1 overflow-x-auto overflow-y-hidden flex items-stretch gap-6 px-1 py-4 snap-x snap-mandatory">
+                {/* min-h-0 lets the row shrink to the space left under the header;
+                    cards fill that height, capped at a comfortable reading size. */}
+                <div className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden flex items-center gap-4 sm:gap-6 px-1 py-3 snap-x snap-mandatory">
                     {GROUP_DEFS.map((g, gi) => (
                         <Fragment key={g.label}>
                             <GroupDivider id={`readings-group-${gi}`} label={g.label} sub={g.sub} />
@@ -352,7 +354,7 @@ export function SuggestedReadingsView({ onClose, origin }) {
                     ))}
                 </div>
 
-                <div className="text-center mt-3 text-gray-400 text-xs font-mono uppercase tracking-widest">
+                <div className="text-center mt-2 sm:mt-3 text-gray-400 text-[10px] sm:text-xs font-mono uppercase tracking-widest shrink-0">
                     ← scroll horizontally →
                 </div>
             </motion.div>
@@ -379,15 +381,17 @@ export function ReadingView({ onClose, origin }) {
                 animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
                 exit={initial}
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                className="bg-[#f4e4bc] text-gray-900 w-full max-w-4xl h-[90vh] p-12 rounded shadow-2xl overflow-y-auto relative font-serif origin-center"
+                className="bg-[#f4e4bc] text-gray-900 w-[calc(100%-1.5rem)] max-w-4xl max-h-[88vh] rounded shadow-2xl relative font-serif origin-center flex flex-col overflow-hidden"
                 onClick={e => e.stopPropagation()}
             >
-                <button onClick={onClose} className="absolute top-8 right-8 text-2xl opacity-50 hover:opacity-100">✕</button>
+                {/* ✕ sits outside the scrolling area, so it never scrolls away */}
+                <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 sm:top-6 sm:right-6 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-[#f4e4bc]/90 text-2xl opacity-60 hover:opacity-100">✕</button>
 
-                <h1 className="text-5xl font-bold mb-4 font-serif text-[#2a2a2a]">Values at Play in Digital Games</h1>
-                <h2 className="text-2xl italic mb-12 text-[#5a5a5a]">Mary Flanagan and Helen Nissenbaum</h2>
+                <div className="overflow-y-auto p-6 pt-12 sm:p-12">
+                <h1 className="text-3xl sm:text-5xl font-bold mb-3 sm:mb-4 font-serif text-[#2a2a2a] leading-tight pr-8">Values at Play in Digital Games</h1>
+                <h2 className="text-lg sm:text-2xl italic mb-8 sm:mb-12 text-[#5a5a5a]">Mary Flanagan and Helen Nissenbaum</h2>
 
-                <div className="grid grid-cols-2 gap-12 text-lg leading-relaxed">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 text-base sm:text-lg leading-relaxed">
                     <div>
                         <p className="mb-6 first-letter:text-5xl first-letter:font-bold first-letter:float-left first-letter:mr-3">
                             Values are not just added to technology; they are embedded within it. This core insight drives the "Values at Play" (VAP) framework, offering a systematic approach to identifying, negotiating, and implementing ethical values in game design.
@@ -397,9 +401,9 @@ export function ReadingView({ onClose, origin }) {
                         </p>
                         <h3 className="text-xl font-bold mt-8 mb-4 border-b border-gray-400 pb-2">Core VAP Heuristics</h3>
                         <ul className="list-disc pl-5 space-y-2">
-                            <li><strong>Discovery:</strong> Translating values into design elements.</li>
-                            <li><strong>Translation:</strong> Implement values via mechanics.</li>
-                            <li><strong>Verification:</strong> resolving conflicts.</li>
+                            <li><strong>Discovery:</strong> identifying the values at stake in a design.</li>
+                            <li><strong>Translation:</strong> turning those values into concrete mechanics and features.</li>
+                            <li><strong>Verification:</strong> checking that the values actually come through.</li>
                         </ul>
                     </div>
                     <div className="space-y-8">
@@ -423,6 +427,7 @@ export function ReadingView({ onClose, origin }) {
                             </a>
                         </div>
                     </div>
+                </div>
                 </div>
             </motion.div>
         </motion.div>,

@@ -12,6 +12,7 @@ import { SuggestedReadingsView, ReadingView } from './ReadingViews'
 import { PartnersOverlay } from './PartnersOverlay'
 import { LoadingOverlay } from './LoadingOverlay'
 import { ColophonModal } from './Colophon'
+import { SoftLoad } from './SoftLoad'
 
 import { AnimatePresence } from 'framer-motion'
 
@@ -149,6 +150,12 @@ export default function Scene3D({ onLite, partnersOpen, setPartnersOpen }) {
   return (
     <div className="relative h-full bg-[#050505] overflow-hidden" style={{ width: 'max(100vw, 1100px)' }}>
       <EvenPixelBox>
+      {/* r3f's <Canvas> throws a pending promise to the nearest DOM Suspense
+          boundary while anything inside it is loading. Keep that boundary
+          here, so it hides only the (still empty) canvas: the App-level
+          boundary around this lazy chunk would otherwise swap in the static
+          0% fallback screen until everything had loaded. */}
+      <Suspense fallback={null}>
       <Canvas shadows camera={{ position: config.defaultPos, fov: 50 }} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }} onCreated={({ scene, camera }) => { window.__scene = scene; window.__camera = camera }}>
 
         {/* Lights */}
@@ -172,7 +179,9 @@ export default function Scene3D({ onLite, partnersOpen, setPartnersOpen }) {
         {/* Self-hosted copy of drei's "city" preset: the preset fetches it from
             raw.githack → raw.githubusercontent.com, which is very slow or blocked
             in some regions (e.g. China) and stalls the whole scene. */}
-        <Environment files={`${import.meta.env.BASE_URL}potsdamer_platz_1k.hdr`} />
+        <SoftLoad>
+          <Environment files={`${import.meta.env.BASE_URL}potsdamer_platz_1k.hdr`} />
+        </SoftLoad>
 
         {/* Camera Controller */}
         <CameraController targetView={view} cameraPositions={CAMERA_POSITIONS} />
@@ -221,6 +230,7 @@ export default function Scene3D({ onLite, partnersOpen, setPartnersOpen }) {
           }}
         />
       </Canvas>
+      </Suspense>
       </EvenPixelBox>
 
       <LoadingOverlay onLite={onLite} />
