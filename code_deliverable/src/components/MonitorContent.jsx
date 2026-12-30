@@ -3,8 +3,10 @@ import { FileText, Terminal, X, Globe, Folder, Presentation, Users, CalendarDays
 import { SlidesBrowser } from './SlidesBrowser'
 import { SubmissionsBrowser } from './SubmissionsBrowser'
 import { CourseGlance } from './CourseGlance'
+import { CourseVideoModal } from './CourseVideo'
+import { defaultCourseVideo } from '../content/courseVideos'
 import { ACTIVITIES_URL, PROJECTS_URL, SCHEDULE_URL } from '../content/schedule'
-import { motion, useDragControls } from 'framer-motion'
+import { motion, useDragControls, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import syllabusMarkdown from '../content/syllabus.md?raw'
@@ -80,6 +82,7 @@ const ASCII_BANNER = `   ╭─────────────────�
    ╰────────────────────────────────────────────────────╯`
 
 function WelcomeTerminal({ onOpenDay, onOpenSchedule }) {
+    const [tourOpen, setTourOpen] = useState(false)
     return (
         <div className="p-6 pt-5 font-mono text-xs leading-relaxed bg-[#0a0e0a] min-h-full">
             {/* Banner and boot lines side by side, so the course at a glance
@@ -91,8 +94,23 @@ function WelcomeTerminal({ onOpenDay, onOpenSchedule }) {
                     <div>&gt; module: vibe-coding-ethics loaded</div>
                     <div>&gt; instructors online: hauke · jonathan · wendy</div>
                     <div>&gt; ready.</div>
+                    <div>
+                        &gt;{' '}
+                        <button
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={() => setTourOpen(true)}
+                            className="text-[#00ff41] hover:underline"
+                            title="Play the course walkthrough video"
+                        >
+                            ▶ watch the tour
+                        </button>
+                        <span className="text-white/35"> · {defaultCourseVideo() === 'reel' ? '43 s' : '4 min'}</span>
+                    </div>
                 </div>
             </div>
+            <AnimatePresence>
+                {tourOpen && <CourseVideoModal onClose={() => setTourOpen(false)} />}
+            </AnimatePresence>
 
             <div className="space-y-5 mb-4 max-w-[780px]">
                 <div>

@@ -11,6 +11,7 @@ import { VibeReel } from './VibeReel'
 import { SlidesBrowser } from './SlidesBrowser'
 import { SubmissionsBrowser } from './SubmissionsBrowser'
 import { CourseGlance } from './CourseGlance'
+import { CourseVideo } from './CourseVideo'
 import { ACTIVITIES_URL, PROJECTS_URL, SCHEDULE_URL } from '../content/schedule'
 
 // Syllabus is fetched from the class repo at runtime (single source of truth);
@@ -398,6 +399,14 @@ export function MobileView() {
                     </div>
                     <div className="border border-[#00ff41]/20 rounded-lg p-3 bg-[#00ff41]/[0.02]">
                         <CourseGlance compact onOpenDay={openDay} onOpenSchedule={() => openDesktop('glance')} />
+                    </div>
+                    {/* Course tour video: the vertical reel on phones, the 4-min walkthrough on wider screens */}
+                    <div>
+                        <p className="text-[#ffd166] text-[10px] font-mono font-bold tracking-widest mb-2">
+                            $ play course-tour
+                            <span className="text-white/40 font-normal tracking-wider ml-2">the class &amp; this site, walked through</span>
+                        </p>
+                        <CourseVideo />
                     </div>
                 </div>
             </div>
